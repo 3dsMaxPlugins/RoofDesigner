@@ -121,15 +121,15 @@ DistributionContext::DistributionContext(MNMesh& m, const Matrix3& tm, const Roo
 //--------------------------------------------------------------------------
 // Strategies
 //--------------------------------------------------------------------------
-void QuadTileFill::Place(const DistributionContext& ctx, MeshBatch& out) const
+void PolygonTileFill::Place(const DistributionContext& ctx, MeshBatch& out) const
 {
     if (!tile.HasSize()) return;
     const float tw = tile.width, tl = tile.length;
 
     for (int i = 0; i < ctx.roof.numf && !out.Full(); i++)
     {
-        QuadFrame q;
-        if (!QuadFrame::Build(ctx.roof, i, ctx.data.Dir(i), ctx.data.Angle(i), q, &ctx.toWorld)) continue;
+        PolyFrame q;
+        if (!PolyFrame::Build(ctx.roof, i, ctx.data.Dir(i), ctx.data.Angle(i), q, &ctx.toWorld)) continue;
 
         // Columns of tiles over the polygon, in its own batch so it can be cut alone
         MeshBatch polygon(out.Remaining());
@@ -148,16 +148,17 @@ void QuadTileFill::Place(const DistributionContext& ctx, MeshBatch& out) const
         if (polygon.Empty()) continue;
         const int used = out.Remaining() - polygon.Remaining();
 
-        // Cut away everything outside the polygon: one plane per edge, perpendicular to it
-        MNMesh cut = polygon.Merge();
-        for (int j = 0; j < 4; j++)
+        // Cut away everything outside the polygon with planes through its edges, perpendicular to
+        // it. Planes only describe convex shapes, so a concave polygon is cut per triangle.
+        MNMesh tiles = polygon.Merge();
+        const auto regions = q.ConvexRegions();
+        for (size_t r = 0; r < regions.size(); r++)
         {
-            Point3 N;
-            float off;
-            if (q.EdgePlane(j, N, off)) MeshUtils::CutAway(cut, N, off);
+            MNMesh cut = (r + 1 < regions.size()) ? tiles : std::move(tiles);
+            for (const CutPlane& plane : regions[r]) MeshUtils::CutAway(cut, plane.N, plane.off);
+            cut.CollapseDeadStructs();
+            out.Add(std::move(cut));
         }
-        cut.CollapseDeadStructs();
-        out.Add(std::move(cut));
         out.Spend(used);
     }
 }
@@ -207,7 +208,7 @@ bool RoofDistributor::Build(TimeValue t, MNMesh& roof, const RoofLocalData& data
     TileSource tile, ridge;
     std::vector<std::unique_ptr<IPlacementStrategy>> strategies;
     if (TileSource::Load(t, settings.tileNode, valid, TileSource::Anchor::Bottom, nullptr, tile))
-        strategies.push_back(std::make_unique<QuadTileFill>(tile));
+        strategies.push_back(std::make_unique<PolygonTileFill>(tile));
     if (TileSource::Load(t, settings.ridgeNode, valid, TileSource::Anchor::Pivot, &settings.ridgeRotation, ridge))
         strategies.push_back(std::make_unique<RidgeEdgeRow>(ridge));
     if (strategies.empty()) return false;

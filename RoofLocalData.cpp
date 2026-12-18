@@ -1,4 +1,5 @@
 #include "RoofLocalData.h"
+#include "RoofGeometry.h"
 
 namespace
 {
@@ -41,10 +42,10 @@ LocalModData* RoofLocalData::Clone()
     return d;
 }
 
-bool RoofLocalData::IsQuad(int face) const
+bool RoofLocalData::CanHaveDirection(int face) const
 {
     if (!cache) return true;
-    return face < cache->numf && !cache->f[face].GetFlag(MN_DEAD) && cache->f[face].deg == 4;
+    return RoofGeometry::IsDirectable(*cache, face);
 }
 
 void RoofLocalData::FitDirections(int numFaces)

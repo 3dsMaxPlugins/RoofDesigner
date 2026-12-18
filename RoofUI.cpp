@@ -205,13 +205,13 @@ namespace RoofUI
 
     void ShowDirections(HWND hWnd, const DirectionSummary& s)
     {
-        const bool enable = s.polyLevel && s.quads > 0;
+        const bool enable = s.polyLevel && s.polygons > 0;
 
         if (SpinnerHandle spin{ hWnd, IDC_DIR_ANGLE_SPIN })
         {
             spin->Enable(enable);
-            spin->SetValue(s.quads > 0 ? s.angle : 0.0f, FALSE);
-            spin->SetIndeterminate(s.quads > 0 && s.mixedAngle);
+            spin->SetValue(s.polygons > 0 ? s.angle : 0.0f, FALSE);
+            spin->SetIndeterminate(s.polygons > 0 && s.mixedAngle);
         }
         EnableWindow(GetDlgItem(hWnd, IDC_DIR_ANGLE_EDIT), enable);
 
@@ -228,11 +228,11 @@ namespace RoofUI
         CheckDlgButton(hWnd, IDC_DIR_REVERSE, s.reverse ? BST_CHECKED : BST_UNCHECKED);
 
         MSTR info;
-        if (!s.polyLevel)      info = _T("Go to Polygon level to set.");
-        else if (s.quads == 0) info = s.nonQuads ? _T("Only quads can have a direction.") : _T("No polygons selected.");
-        else if (s.mixedDir)   info.printf(_T("%d quads: mixed"), s.quads);
-        else                   info.printf(_T("%d quad%s: %s"), s.quads, s.quads == 1 ? _T("") : _T("s"),
-                                           RoofGeometry::DirectionName(s.dir));
+        if (!s.polyLevel)         info = _T("Go to Polygon level to set.");
+        else if (s.polygons == 0) info = s.unsupported ? _T("Selected polygons are degenerate.") : _T("No polygons selected.");
+        else if (s.mixedDir)      info.printf(_T("%d polygons: mixed"), s.polygons);
+        else                      info.printf(_T("%d polygon%s: %s"), s.polygons, s.polygons == 1 ? _T("") : _T("s"),
+                                              RoofGeometry::DirectionName(s.dir));
         SetWindowText(GetDlgItem(hWnd, IDC_DIR_INFO), info.data());
     }
 

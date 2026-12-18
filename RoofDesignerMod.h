@@ -93,7 +93,7 @@ public:
 
     // Commands from the rollout (each is one undo step)
     void SetSelectedDirection(int axis);  // axis 1/2 = X/Y
-    void ClearSelectedDirection();        // no direction: the quads get no tiles
+    void ClearSelectedDirection();        // no direction: the polygons get no tiles
     void SetReverse(bool reverse);
     // 'record' false: a spinner drag already recorded the state before the drag
     void SetSelectedAngle(float degrees, bool record = true);
@@ -112,8 +112,8 @@ private:
     void Distribute(TimeValue t, RoofLocalData& d, MNMesh& mesh, Interval& valid, INode* node);
     DirectionSummary SummarizeDirections();
 
-    // Runs edit(data, face) on every selected quad as one undo step
-    template <typename F> void EditSelectedQuads(const MCHAR* undoName, bool record, F edit);
+    // Runs edit(data, face) on every selected polygon as one undo step
+    template <typename F> void EditSelectedPolygons(const MCHAR* undoName, bool record, F edit);
     // Runs edit(data) on the selection of the current level of every object, undoable
     template <typename F> void EditSelection(F edit);
 

@@ -2,7 +2,7 @@
 // Roof Designer - distribution of the picked objects over the roof
 //
 // Strategy pattern: each IPlacementStrategy fills a MeshBatch with copies in its own way
-// (roof tiles on quads, ridge tiles on edges). RoofDistributor builds the strategies from the
+// (roof tiles on polygons, ridge tiles on edges). RoofDistributor builds the strategies from the
 // settings, runs them in world space and returns the merged copies in roof object space.
 //**************************************************************************
 #pragma once
@@ -76,16 +76,16 @@ public:
     virtual void Place(const DistributionContext& ctx, MeshBatch& out) const = 0;
 };
 
-// Roof tiles: every quad with a direction is covered by parallel columns along its (rotated)
+// Roof tiles: every polygon with a direction is covered by parallel columns along its (rotated)
 // polygon vector. Columns are as wide as the tile (X size) and tiles follow one another at
 // their Y size, each column starting where it enters the polygon. Everything outside the
 // polygon is cut off on its edges. The tile's bottom sits on the polygon + Offset.
-class QuadTileFill : public IPlacementStrategy
+class PolygonTileFill : public IPlacementStrategy
 {
     const TileSource& tile;
 
 public:
-    explicit QuadTileFill(const TileSource& t) : tile(t) {}
+    explicit PolygonTileFill(const TileSource& t) : tile(t) {}
     void Place(const DistributionContext& ctx, MeshBatch& out) const override;
 };
 

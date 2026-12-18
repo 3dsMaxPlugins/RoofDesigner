@@ -3,7 +3,7 @@
 //
 // Source layout:
 //   RoofCommon.h        ids, enums, save chunks
-//   RoofGeometry.*      polygon directions and the quad frame (pure geometry)
+//   RoofGeometry.*      polygon directions and the polygon frame (pure geometry)
 //   MeshUtils.*         safe MNMesh merging, cutting, mirroring
 //   RoofLocalData.*     per-object selections and directions (+ save/load)
 //   RoofUndo.h          undo records (memento) and a scoped undo step

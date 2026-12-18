@@ -27,8 +27,9 @@ public:
     BitArray& Sel(int level) { return level == SL_EDGE ? edgeSel : faceSel; }
     const BitArray& Sel(int level) const { return level == SL_EDGE ? edgeSel : faceSel; }
 
-    // Directions apply to quads only. Without a mesh cache we can't tell, so allow it.
-    bool IsQuad(int face) const;
+    // Any live polygon with 3+ corners can have a direction (triangles, quads, n-gons).
+    // Without a mesh cache we can't tell, so allow it.
+    bool CanHaveDirection(int face) const;
 
     // Makes the per-polygon arrays at least 'numFaces' long
     void FitDirections(int numFaces);
@@ -37,12 +38,12 @@ public:
     // survives temporary topology changes) and sizes the direction arrays to it
     void ApplyTo(MNMesh& mesh);
 
-    // Calls f(face, isQuad) for every selected polygon
+    // Calls f(face, canHaveDirection) for every selected polygon
     template <typename F>
     void ForEachSelectedFace(F f) const
     {
         for (int i = 0; i < faceSel.GetSize(); i++)
-            if (faceSel[i]) f(i, IsQuad(i));
+            if (faceSel[i]) f(i, CanHaveDirection(i));
     }
 
     // Element count of a level, from the cache (-1 if unknown)

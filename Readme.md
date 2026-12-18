@@ -44,7 +44,7 @@ To uninstall, close 3ds Max and delete the `RoofDesigner.bundle` folder.
 
 ## 2. Quick start
 
-1. **Model the roof** as a polygon object made of four-sided polygons (quads).
+1. **Model the roof** as a polygon object. Each roof surface can be a quad, a triangle or any other polygon.
 2. **Model one roof tile.** It should lie flat, with its length along its local **Y** axis, its width along **X**, and its top facing **+Z**. See [Preparing your models](#3-preparing-your-models).
 3. Select the roof and add **Roof Designer** from the Modifier List.
 4. Click **Pick object to distribute** and click the tile in a viewport. The label changes to *Distribute: TileName*.
@@ -60,9 +60,8 @@ To uninstall, close 3ds Max and delete the `RoofDesigner.bundle` folder.
 ### The roof
 
 * Use an **Editable Poly** or any object that can become a polygon mesh. Other geometry is converted automatically.
-* **Use quads.** Only four-sided polygons can carry tiles. Triangles and polygons with more sides are ignored.
-* Quads don't have to be rectangles. Trapezoids and other irregular quads work, and the tiles are cut along their edges.
-* Each roof surface can be one large quad or many small ones. Each quad is filled on its own.
+* **Any polygon works**: triangles (hip ends, gables), quads, and polygons with more corners, including concave (L-shaped) ones. The tiles are always cut along the polygon's edges.
+* Each roof surface can be one large polygon or many small ones. Each polygon is filled on its own.
 
 ### The roof tile ("object to distribute")
 
@@ -102,11 +101,11 @@ The modifier reads the tile's size from its bounding box, measured in the tile's
 | **Rotate X / Y / Z** | Rotate the ridge tile around its own pivot before it is placed. Animatable. |
 | **Offset** | Lifts the roof tiles off the surface along the polygon normal. Use a negative value to sink them in. Animatable. Does not affect ridge tiles. |
 | **Keep roof** | **On**: the roof mesh stays visible under the tiles. **Off**: only the tiles and ridge tiles are output. While you work at Edge or Polygon level, the roof is always shown so you can select it. |
-| **Polygon Direction › X / Y** | Gives the selected quads a tile direction. See [Roof tiles on polygons](#5-roof-tiles-on-polygons). |
-| **Polygon Direction › None** | Clears the direction of the selected quads. They lose their arrow and their tiles. |
-| **Reverse orientation** | Flips the direction of the selected quads. If it is checked before you press X or Y, new directions are created reversed. |
-| **Vector angle** | Rotates the direction of the selected quads around their normal, from −180° to 180°. |
-| Info line | Shows the selected quads and their direction, for example *4 quads: +Y (up)*, or tells you what to do next. |
+| **Polygon Direction › X / Y** | Gives the selected polygons a tile direction. See [Roof tiles on polygons](#5-roof-tiles-on-polygons). |
+| **Polygon Direction › None** | Clears the direction of the selected polygons. They lose their arrow and their tiles. |
+| **Reverse orientation** | Flips the direction of the selected polygons. If it is checked before you press X or Y, new directions are created reversed. |
+| **Vector angle** | Rotates the direction of the selected polygons around their normal, from −180° to 180°. |
+| Info line | Shows the selected polygons and their direction, for example *4 polygons: +Y (up)*, or tells you what to do next. |
 
 You can't pick the roof object itself as a tile or ridge tile. The pick mode ignores it, because using it would make the modifier depend on itself.
 
@@ -114,50 +113,54 @@ You can't pick the roof object itself as a tile or ridge tile. The pick mode ign
 
 ## 5. Roof tiles on polygons
 
-A quad only gets tiles once it has a **direction**. The direction is shown in the viewport as an arrow, the **polygon vector**. Tiles are laid in rows along this arrow.
+A polygon only gets tiles once it has a **direction**. The direction is shown in the viewport as an arrow, the **polygon vector**. Tiles are laid in rows along this arrow.
 
 ### Setting a direction
 
-1. Open the **Polygon** level and select one or more quads.
+1. Open the **Polygon** level and select one or more polygons.
 2. Click one of:
    * **Y**: the vector runs **up the slope** of each polygon. This is what you want for most roofs. On a completely flat polygon there is no slope, so the object's Y axis is used instead.
    * **X**: the vector follows the roof object's **X axis**, projected onto the polygon.
 3. Check **Reverse orientation** to make the vector point the other way, for example down the slope.
 
-The vector starts at the middle of one edge (the **start edge**) and ends at the middle of the opposite edge. The modifier picks the start edge from the axis you chose. With **Y**, that is the lower edge, the eave.
+The vector starts at one edge, the **start edge**. The modifier picks it from the axis you chose: it is the edge farthest back along that axis, so with **Y** it is the lowest edge, the eave. Where the vector goes from there depends on the polygon's shape:
+
+* **Quads**: from the middle of the start edge to the middle of the opposite edge.
+* **Triangles and other polygons**: from the start edge straight into the polygon, at a right angle to the start edge.
 
 The info line shows the result. If the selection contains polygons with different directions, it says *mixed*, and pressing X or Y gives them all the same direction.
 
 ### Rotating the vector
 
-On quads that aren't rectangles, or when you want tiles laid at an angle, select the quads and change **Vector angle**:
+On polygons that aren't rectangles, or when you want tiles laid at an angle, select the polygons and change **Vector angle**:
 
-* **0°** is the edge-to-edge direction described above.
+* **0°** is the direction described above.
 * Positive and negative values rotate the arrow around the polygon's normal.
-* When the selected quads have different angles, the spinner field is blank. Typing a value sets all of them.
+* When the selected polygons have different angles, the spinner field is blank. Typing a value sets all of them.
 * A whole spinner drag is a single undo step.
 
 ### How the polygon is filled
 
-For each quad with a direction:
+For each polygon with a direction:
 
 * Tiles are laid in **parallel columns** along the polygon vector. Each column is as wide as the tile (its X size).
 * Within a column, tiles follow each other at the tile's length (its Y size), starting where the column enters the polygon.
-* Columns and rows continue until the whole polygon is covered. Everything that sticks out past any of the polygon's four edges is **cut off** at the edge.
+* Columns and rows continue until the whole polygon is covered. Everything that sticks out past any of the polygon's edges is **cut off** at the edge.
+* A concave polygon (for example an L shape) is cut piece by piece along its triangulation. Tiles crossing an inner diagonal are split there, but the pieces still meet without gaps.
 * The tile's bottom sits on the polygon surface, raised by **Offset**.
 
 ### Arrows in the viewport
 
-While the modifier is open in the Modify panel, every quad with a direction shows its vector arrow:
+While the modifier is open in the Modify panel, every polygon with a direction shows its vector arrow:
 
-* **Yellow**: the quad is selected.
-* **Blue**: the quad is not selected.
+* **Yellow**: the polygon is selected.
+* **Blue**: the polygon is not selected.
 
 Arrows are hidden when the modifier isn't being edited.
 
 ### Removing a direction
 
-Select the quads and click **None**. Their arrows disappear and they no longer get tiles. Their **Vector angle** is kept, so pressing X or Y later restores the same rotation. This can be undone like any other change.
+Select the polygons and click **None**. Their arrows disappear and they no longer get tiles. Their **Vector angle** is kept, so pressing X or Y later restores the same rotation. This can be undone like any other change.
 
 ---
 
@@ -187,7 +190,7 @@ Roof Designer has its own sub-object levels, like the **Poly Select** modifier:
 |-------|----------|
 | *(top level)* | Viewing the result. |
 | **Edge** | Selecting edges for ridge tiles. |
-| **Polygon** | Selecting quads, setting directions and vector angles. |
+| **Polygon** | Selecting polygons, setting directions and vector angles. |
 
 * All standard selection tools work: click, Ctrl+click to add, Alt+click to remove, region selection, **Select All**, **Select None** and **Select Invert**.
 * The selections are stored in the modifier and saved with the scene.
@@ -230,7 +233,7 @@ Selections, directions and vector angles are set interactively and can't be set 
 * **Scale.** Scaling the roof object doesn't stretch the tiles, because they always keep their true shape and size. After you rescale the roof, the tiles don't refresh on their own. Touch any modifier setting, for example nudge **Offset**, to rebuild them.
 * **Performance.** Every tile is real geometry. Small tiles on a large roof can create millions of polygons. Work with a low-poly tile, or with **Keep roof** on and fewer tiled polygons, and swap in the detailed tile at the end. The modifier stops after **200 000 copies** per object.
 * **Cut tiles** are left open where they are cut, with no cap faces. This is normally hidden under the neighbouring roof surface or the ridge tiles.
-* **Only quads** can carry roof tiles. Split larger polygons into quads, or turn triangles into quads, in the roof object below the modifier.
+* **Concave polygons** get extra cut faces along the inner diagonals of their triangulation. To avoid them, split the polygon into convex parts in the roof object below the modifier.
 * **Changing the roof's topology** (adding or removing polygons or edges below the modifier) can shift which polygons the stored selections and directions belong to. Finish the roof's topology first, then set up the tiles.
 * **Rendering a tiled roof without the base mesh**: turn **Keep roof** off.
 
@@ -241,10 +244,10 @@ Selections, directions and vector angles are set interactively and can't be set 
 | Problem | Solution |
 |---------|----------|
 | *Roof Designer* is not in the Modifier List | Make sure the bundle folder exists as described in [Installation](#1-installation), then restart 3ds Max. |
-| No tiles appear | Check that (1) a tile has been picked, (2) the polygons are **quads**, and (3) they have a direction: arrows are visible at Polygon level. |
-| Info line: *Only quads can have a direction.* | The selection contains no four-sided polygons. |
+| No tiles appear | Check that (1) a tile has been picked and (2) the polygons have a direction: arrows are visible at Polygon level. |
+| Info line: *Selected polygons are degenerate.* | The selected polygons have no area (for example, all their corners lie on one line). Fix the roof model. |
 | Info line: *Go to Polygon level to set.* | Directions can only be set at the **Polygon** sub-object level. |
-| Tiles run the wrong way | Select the quads and click the other axis, toggle **Reverse orientation**, or adjust **Vector angle**. |
+| Tiles run the wrong way | Select the polygons and click the other axis, toggle **Reverse orientation**, or adjust **Vector angle**. |
 | Tiles are lying on their side or upside down | The tile was modelled in the wrong orientation. Rotate the tile's geometry (not the object) so that its length is along local Y and its top faces +Z. Use *Affect Pivot Only* or *Reset XForm* in 3ds Max. |
 | Tiles are buried in or floating above the roof | Adjust **Offset**. |
 | Ridge tiles point the wrong way | Adjust **Rotate X / Y / Z**. |

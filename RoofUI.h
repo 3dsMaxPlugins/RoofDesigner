@@ -42,9 +42,9 @@ using SpinnerHandle = ControlHandle<ISpinnerControl, SpinnerTraits>;
 struct DirectionSummary
 {
     bool polyLevel = false;   // at Polygon level
-    int quads = 0;            // selected quads
-    int nonQuads = 0;         // selected polygons that can't have a direction
-    int dir = 0;              // common direction code of the selected quads
+    int polygons = 0;         // selected polygons that can have a direction
+    int unsupported = 0;      // selected polygons that can't (degenerate)
+    int dir = 0;              // common direction code of the selected polygons
     bool mixedDir = false;
     float angle = 0.0f;       // common vector angle
     bool mixedAngle = false;

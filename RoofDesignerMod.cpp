@@ -323,7 +323,7 @@ void RoofDesignerMod::GetSubObjectTMs(SubObjAxisCallback* cb, TimeValue t, INode
 // Polygon direction commands
 //--------------------------------------------------------------------------
 template <typename F>
-void RoofDesignerMod::EditSelectedQuads(const MCHAR* undoName, bool record, F edit)
+void RoofDesignerMod::EditSelectedPolygons(const MCHAR* undoName, bool record, F edit)
 {
     if (selLevel != SL_POLY) return;
     UndoScope undo(undoName);
@@ -331,8 +331,8 @@ void RoofDesignerMod::EditSelectedQuads(const MCHAR* undoName, bool record, F ed
         if (!d.faceSel.AnyBitSet()) return;
         auto restore = std::make_unique<DirectionRestore>(*this, d);
         d.FitDirections(d.faceSel.GetSize());
-        d.ForEachSelectedFace([&](int face, bool quad) {
-            if (quad) edit(d, face);  // non-quads can't have a direction
+        d.ForEachSelectedFace([&](int face, bool ok) {
+            if (ok) edit(d, face);  // degenerate polygons can't have a direction
         });
         if (record && theHold.Holding() && !restore->Before().SameAs(d))
             theHold.Put(restore.release());
@@ -343,13 +343,13 @@ void RoofDesignerMod::EditSelectedQuads(const MCHAR* undoName, bool record, F ed
 void RoofDesignerMod::SetSelectedDirection(int axis)
 {
     const signed char dir = static_cast<signed char>(reverseDirection ? -axis : axis);
-    EditSelectedQuads(_T("Set Roof Direction"), true,
+    EditSelectedPolygons(_T("Set Roof Direction"), true,
                       [dir](RoofLocalData& d, int face) { d.faceDir[face] = dir; });
 }
 
 void RoofDesignerMod::ClearSelectedDirection()
 {
-    EditSelectedQuads(_T("Clear Roof Direction"), true,
+    EditSelectedPolygons(_T("Clear Roof Direction"), true,
                       [](RoofLocalData& d, int face) { d.faceDir[face] = 0; });
 }
 
@@ -357,7 +357,7 @@ void RoofDesignerMod::SetReverse(bool reverse)
 {
     reverseDirection = reverse;
     // Flip the selected polygons that already have a direction
-    EditSelectedQuads(_T("Reverse Roof Direction"), true, [reverse](RoofLocalData& d, int face) {
+    EditSelectedPolygons(_T("Reverse Roof Direction"), true, [reverse](RoofLocalData& d, int face) {
         signed char& dir = d.faceDir[face];
         if (dir != 0 && (dir < 0) != reverse) dir = static_cast<signed char>(-dir);
     });
@@ -365,7 +365,7 @@ void RoofDesignerMod::SetReverse(bool reverse)
 
 void RoofDesignerMod::SetSelectedAngle(float degrees, bool record)
 {
-    EditSelectedQuads(_T("Set Roof Vector Angle"), record,
+    EditSelectedPolygons(_T("Set Roof Vector Angle"), record,
                       [degrees](RoofLocalData& d, int face) { d.faceAngle[face] = degrees; });
 }
 
@@ -385,22 +385,22 @@ DirectionSummary RoofDesignerMod::SummarizeDirections()
     if (s.polyLevel)
     {
         ForEachLocalData([&](RoofLocalData& d) {
-            d.ForEachSelectedFace([&](int face, bool quad) {
-                if (!quad) { s.nonQuads++; return; }
+            d.ForEachSelectedFace([&](int face, bool ok) {
+                if (!ok) { s.unsupported++; return; }
                 const int dir = d.Dir(face);
                 const float angle = d.Angle(face);
-                if (s.quads == 0) { s.dir = dir; s.angle = angle; }
+                if (s.polygons == 0) { s.dir = dir; s.angle = angle; }
                 else
                 {
                     if (dir != s.dir) s.mixedDir = true;
                     if (fabsf(angle - s.angle) > 1e-4f) s.mixedAngle = true;
                 }
-                s.quads++;
+                s.polygons++;
             });
         });
     }
     // If the selection shares one direction, the checkbox mirrors it
-    if (s.quads > 0 && !s.mixedDir && s.dir != 0) reverseDirection = s.dir < 0;
+    if (s.polygons > 0 && !s.mixedDir && s.dir != 0) reverseDirection = s.dir < 0;
     s.reverse = reverseDirection;
     return s;
 }
@@ -435,9 +435,9 @@ int RoofDesignerMod::Display(TimeValue t, INode* inode, ViewExp* vpt, int, ModCo
 
     for (int i = 0; i < m->numf; i++)
     {
-        QuadFrame q;
+        PolyFrame q;
         Point3 start, end;
-        if (!QuadFrame::Build(*m, i, d->Dir(i), d->Angle(i), q) || !q.CenterLine(start, end)) continue;
+        if (!PolyFrame::Build(*m, i, d->Dir(i), d->Angle(i), q) || !q.CenterLine(start, end)) continue;
         const bool selected = i < d->faceSel.GetSize() && d->faceSel[i];
         gw->setColor(LINE_COLOR, selected ? Point3(1.0f, 0.9f, 0.0f) : Point3(0.0f, 0.75f, 1.0f));
         DrawArrow(gw, start, end, q.n);
@@ -458,10 +458,10 @@ void RoofDesignerMod::GetWorldBoundBox(TimeValue t, INode* inode, ViewExp*, Box3
     const Matrix3 tm = inode->GetObjectTM(t);
     for (int i = 0; i < m->numf; i++)
     {
-        QuadFrame q;
+        PolyFrame q;
         Point3 start, end;
-        if (!QuadFrame::Build(*m, i, d->Dir(i), d->Angle(i), q) || !q.CenterLine(start, end)) continue;
-        for (int j = 0; j < 4; j++) box += m->v[m->f[i].vtx[j]].p * tm;
+        if (!PolyFrame::Build(*m, i, d->Dir(i), d->Angle(i), q) || !q.CenterLine(start, end)) continue;
+        for (const Point3& corner : q.c) box += corner * tm;
     }
 }
 
