@@ -4,6 +4,8 @@
 
 Everything stays live. When you change the roof, the tile or a setting, the result updates immediately.
 
+![A gable roof covered with Roof Designer: tiles cut at the polygon edges and ridge tiles along the ridge. The picked roof tile (pink) and ridge tile (red) are at the bottom right.](sample_images/roof_example.png)
+
 ---
 
 ## Contents
