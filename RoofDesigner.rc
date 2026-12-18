@@ -1,0 +1,56 @@
+#include "resource.h"
+#include "windows.h"
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+
+IDD_ROOF_PANEL DIALOGEX 0, 0, 108, 238
+STYLE DS_SETFONT | WS_CHILD | WS_VISIBLE
+FONT 8, "Microsoft Sans Serif", 0, 0, 0x0
+BEGIN
+    LTEXT           "Distribute: <None>",IDC_DIST_LABEL,6,4,96,8
+    CONTROL         "Pick object to distribute",IDC_PICK_DIST,"CustButton",WS_TABSTOP,6,15,96,14
+    LTEXT           "Ridge: <None>",IDC_RIDGE_LABEL,6,33,96,8
+    CONTROL         "Pick ridge tile",IDC_PICK_RIDGE,"CustButton",WS_TABSTOP,6,44,96,14
+    LTEXT           "Rotate X:",IDC_STATIC,6,63,36,8
+    CONTROL         "",IDC_RIDGE_ROTX_EDIT,"CustEdit",WS_TABSTOP,44,62,46,10
+    CONTROL         "",IDC_RIDGE_ROTX_SPIN,"SpinnerControl",0x0,91,62,7,10
+    LTEXT           "Rotate Y:",IDC_STATIC,6,76,36,8
+    CONTROL         "",IDC_RIDGE_ROTY_EDIT,"CustEdit",WS_TABSTOP,44,75,46,10
+    CONTROL         "",IDC_RIDGE_ROTY_SPIN,"SpinnerControl",0x0,91,75,7,10
+    LTEXT           "Rotate Z:",IDC_STATIC,6,89,36,8
+    CONTROL         "",IDC_RIDGE_ROTZ_EDIT,"CustEdit",WS_TABSTOP,44,88,46,10
+    CONTROL         "",IDC_RIDGE_ROTZ_SPIN,"SpinnerControl",0x0,91,88,7,10
+    LTEXT           "Tiles cut on polygon edges",IDC_STATIC,6,103,96,8
+    LTEXT           "Offset:",IDC_STATIC,6,117,34,8
+    CONTROL         "",IDC_OFFSET_EDIT,"CustEdit",WS_TABSTOP,44,116,46,10
+    CONTROL         "",IDC_OFFSET_SPIN,"SpinnerControl",0x0,91,116,7,10
+    CONTROL         "Keep roof",IDC_KEEP_ROOF,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,6,130,90,10
+    LTEXT           "Polygons: roof tiles. Selected Edges: ridge tiles.",IDC_SEL_INFO,6,145,96,18
+    GROUPBOX        "Polygon Direction",IDC_STATIC,3,163,102,74
+    CONTROL         "X",IDC_DIR_X,"CustButton",WS_TABSTOP,9,175,29,14
+    CONTROL         "Y",IDC_DIR_Y,"CustButton",WS_TABSTOP,40,175,29,14
+    CONTROL         "None",IDC_DIR_NONE,"CustButton",WS_TABSTOP,71,175,29,14
+    CONTROL         "Reverse orientation",IDC_DIR_REVERSE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,9,194,90,10
+    LTEXT           "Vector angle:",IDC_STATIC,9,209,44,8
+    CONTROL         "",IDC_DIR_ANGLE_EDIT,"CustEdit",WS_TABSTOP,54,208,36,10
+    CONTROL         "",IDC_DIR_ANGLE_SPIN,"SpinnerControl",0x0,91,208,7,10
+    LTEXT           "",IDC_DIR_INFO,9,222,92,10
+END
+
+STRINGTABLE
+BEGIN
+    IDS_LIBDESCRIPTION      "Roof Designer modifier (Admonte)"
+    IDS_CLASS_NAME          "Roof Designer"
+    IDS_PARAMS              "Roof Designer"
+    IDS_DISTRIBUTION        "Distribution Object"
+    IDS_EDGE                "Edge"
+    IDS_POLYGON             "Polygon"
+    IDS_SPACING             "Spacing"
+    IDS_OFFSET              "Offset"
+    IDS_KEEP_ROOF           "Keep Roof"
+    IDS_RIDGE               "Ridge Object"
+    IDS_RIDGE_ROT_X         "Ridge Rotate X"
+    IDS_RIDGE_ROT_Y         "Ridge Rotate Y"
+    IDS_RIDGE_ROT_Z         "Ridge Rotate Z"
+END

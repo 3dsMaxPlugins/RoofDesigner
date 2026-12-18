@@ -1,0 +1,47 @@
+# Build output
+bin/
+obj/
+x64/
+[Dd]ebug/
+[Rr]elease/
+
+# Compiled / intermediate files
+*.dlm
+*.dlo
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+*.obj
+*.res
+*.mui
+*.ln
+*.iobj
+*.ipdb
+*.tlog
+*.lastbuildstate
+*.log
+
+# Visual Studio user / cache files
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.aps
+ipch/
+*.sdf
+*.opensdf
+
+# VS Code
+.vscode/
+
+# 3ds Max scene backups / autosaves
+*.max.bak
+*_autoback*.max
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

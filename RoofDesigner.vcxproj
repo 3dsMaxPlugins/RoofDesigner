@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3B7E2C51-9A4D-4F0E-8C2B-6D1A5E9F7C34}</ProjectGuid>
+    <!-- Location of the 3ds Max 2027 SDK; override with /p:MaxSDK=... if installed elsewhere -->
+    <MaxSDK Condition="'$(MaxSDK)'==''">C:\Program Files\Autodesk\3ds Max 2027 SDK\maxsdk</MaxSDK>
+    <IsMaxSdkProject>true</IsMaxSdkProject>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <!-- The SDK pins MSVC 14.38 (VS 2022); build with whatever compiler is installed instead. -->
+    <VCToolsVersion>
+    </VCToolsVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <Import Project="$(MaxSDK)\ProjectSettings\PropertySheets\3dsmax.general.project.settings.props" />
+  <Import Project="$(GeomProps)" />
+  <PropertyGroup>
+    <!-- SDK asks for v143 (VS 2022). v145 (VS 2026) is binary compatible with it. -->
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <VCToolsVersion>
+    </VCToolsVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(MaxSDK)\ProjectSettings\PropertySheets\3dsmax.cpp.props" />
+  </ImportGroup>
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)\bin\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\obj\$(Configuration)\</IntDir>
+    <TargetName>RoofDesigner</TargetName>
+    <TargetExt>.dlm</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MaxSdkInc);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <TreatWarningAsError>false</TreatWarningAsError>
+    </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(MaxSdkInc);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(MaxSdkLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <ProgramDatabaseFile>$(OutDir)$(TargetName).pdb</ProgramDatabaseFile>
+      <!-- SDK default writes a stripped PDB into Program Files (needs admin) -->
+      <StripPrivateSymbols>
+      </StripPrivateSymbols>
+      <ModuleDefinitionFile>.\RoofDesigner.def</ModuleDefinitionFile>
+      <AdditionalDependencies>core.lib;mesh.lib;maxutil.lib;paramblk2.lib;mnmath.lib;poly.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="RoofDesigner.cpp" />
+    <ClCompile Include="RoofDesignerMod.cpp" />
+    <ClCompile Include="RoofGeometry.cpp" />
+    <ClCompile Include="MeshUtils.cpp" />
+    <ClCompile Include="RoofLocalData.cpp" />
+    <ClCompile Include="Distribution.cpp" />
+    <ClCompile Include="RoofUI.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="RoofDesigner.def" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="RoofDesigner.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="RoofCommon.h" />
+    <ClInclude Include="RoofDesignerMod.h" />
+    <ClInclude Include="RoofGeometry.h" />
+    <ClInclude Include="MeshUtils.h" />
+    <ClInclude Include="RoofLocalData.h" />
+    <ClInclude Include="RoofUndo.h" />
+    <ClInclude Include="Distribution.h" />
+    <ClInclude Include="RoofUI.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- Copy the built plugin into the per-user 3ds Max bundle (no admin needed).
+       Fails with a warning if 3ds Max is running, because it locks the .dlm. -->
+  <PropertyGroup>
+    <RoofBundleContents>$(APPDATA)\Autodesk\ApplicationPlugins\RoofDesigner.bundle\Contents\</RoofBundleContents>
+  </PropertyGroup>
+  <Target Name="DeployToBundle" AfterTargets="Build" Condition="'$(Configuration)'=='Release'">
+    <Copy SourceFiles="$(OutDir)RoofDesigner.dlm" DestinationFolder="$(RoofBundleContents)" ContinueOnError="true" />
+    <Copy SourceFiles="$(OutDir)en-US\RoofDesigner.dlm.mui" DestinationFolder="$(RoofBundleContents)en-US\" ContinueOnError="true" />
+  </Target>
+</Project>
