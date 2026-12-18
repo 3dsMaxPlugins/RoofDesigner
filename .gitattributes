@@ -1,0 +1,37 @@
+# Normalize line endings: LF in the repository, CRLF in the working copy
+# (Windows-only project: Visual Studio, the resource compiler and 3ds Max expect CRLF)
+* text=auto eol=crlf
+
+# Source and project files
+*.cpp     text eol=crlf diff=cpp
+*.h       text eol=crlf diff=cpp
+*.def     text eol=crlf
+*.rc      text eol=crlf
+*.vcxproj text eol=crlf
+*.filters text eol=crlf
+*.props   text eol=crlf
+*.sln     text eol=crlf
+*.ms      text eol=crlf
+*.py      text eol=crlf diff=python
+*.md      text eol=crlf diff=markdown
+*.xml     text eol=crlf
+.gitignore     text eol=crlf
+.gitattributes text eol=crlf
+
+# Binary files: never convert or diff
+*.dlm  binary
+*.dlo  binary
+*.dll  binary
+*.lib  binary
+*.pdb  binary
+*.mui  binary
+*.max  binary
+*.ico  binary
+*.bmp  binary
+*.png  binary
+*.jpg  binary
+*.tga  binary
+*.exr  binary
+*.hdr  binary
+*.fbx  binary
+*.zip  binary
